@@ -11,6 +11,11 @@ import { periksa, aturan, GalatValidasi } from './validasi.js';
 import { SUMBER, PERIODE, BAWAAN, acak, jalankanMenit, rapat, papanPura, perkiraan, jain } from './dunia.js';
 import { bebanContoh } from './beban.js';
 
+// Nama yang sudah diawali "Subak" tidak diberi awalan lagi.
+function sebutSubak(nama) {
+  return /^subak\b/i.test(nama) ? nama : `Subak ${nama}`;
+}
+
 export class GalatLayanan extends Error {
   constructor(status, kode, pesan, extra = {}) {
     super(pesan);
@@ -92,7 +97,7 @@ export class Layanan {
     const token = toB64u(randomBytes(24));
     const id = shortId(8);
     this.store.tambahSubak({ id, nama: d.nama.trim(), tokenHash: await sha256Hex(token), ipHash, dibuat: this.now() });
-    this.catat('subak', null, `Subak ${d.nama.trim()} bergabung`);
+    this.catat('subak', null, `${sebutSubak(d.nama.trim())} bergabung`);
     return { id, nama: d.nama.trim(), token };
   }
 
@@ -161,7 +166,7 @@ export class Layanan {
         jumlahPindah: 0,
       };
       this.store.tambahTugas(t);
-      this.catat('tugas', t.id, `Subak ${subak.nama} menambah tugas ${t.nama} (setiap ${t.periode} menit, mulai menit ${t.slot})`);
+      this.catat('tugas', t.id, `${sebutSubak(subak.nama)} menambah tugas ${t.nama} (setiap ${t.periode} menit, mulai menit ${t.slot})`);
       return this.publik(t, true);
     });
   }
@@ -190,7 +195,7 @@ export class Layanan {
       const patch = {};
       for (const k of ['slot', 'berat', 'kunci']) if (d[k] !== undefined) patch[k] = d[k];
       this.store.ubahTugas(id, patch);
-      this.catat('tugas', id, `Subak ${subak.nama} mengubah tugas ${t.nama}: ${Object.entries(patch).map(([k, v]) => `${k} ${v}`).join(', ') || 'tidak ada'}`);
+      this.catat('tugas', id, `${sebutSubak(subak.nama)} mengubah tugas ${t.nama}: ${Object.entries(patch).map(([k, v]) => `${k} ${v}`).join(', ') || 'tidak ada'}`);
       return this.publik(this.store.tugas(id), true);
     });
   }
@@ -201,7 +206,7 @@ export class Layanan {
       if (!t) throw new GalatLayanan(404, 'tugas-tidak-ada', 'Tugas tidak ditemukan');
       if (t.subak !== subak.id) throw new GalatLayanan(403, 'bukan-milikmu', 'Tugas ini milik subak lain');
       this.store.hapusTugas(id);
-      this.catat('tugas', id, `Subak ${subak.nama} menghapus tugas ${t.nama}`);
+      this.catat('tugas', id, `${sebutSubak(subak.nama)} menghapus tugas ${t.nama}`);
       return { dihapus: id };
     });
   }
@@ -284,7 +289,7 @@ export class Layanan {
     this.store.tambahRapat(catatan);
     this.store.simpanDunia({ ...d, rng: rng.keadaan(), jendela: jendelaBaru(), rapatKe: ke });
     const nama = (id) => semua.find((x) => x.id === id)?.nama ?? id;
-    this.catat('rapat', null, `Rapat ke-${ke} (hari ${Math.floor((d.menit - 1) / 1440) + 1}, ${jam(d.menit)}): biaya per jalan ${catatan.biayaPerJalan}, ${ubah.length} tugas pindah`);
+    this.catat('rapat', null, `Rapat ke-${ke} (hari ${Math.floor(d.menit / 1440) + 1}, ${jam(d.menit)}): biaya per jalan ${catatan.biayaPerJalan}, ${ubah.length} tugas pindah`);
     for (const u of ubah.slice(0, 12)) {
       const alasan = u.contoh ? `ikut ${nama(u.contoh)}` : 'mencoba menit baru';
       this.catat('pindah', u.tugas, `${nama(u.tugas)}: menit ${u.dari} → ${u.ke}, ${alasan} (perkiraan ${u.perkiraanDari} → ${u.perkiraanKe})`);
