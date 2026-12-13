@@ -133,40 +133,87 @@ function gambarPindah(rapat) {
 }
 
 // ------------------------------------------------------------------ tabel
+// Baris diperbarui di tempat (bukan digambar ulang) supaya tombol Kunci/Hapus
+// tidak diganti di tengah klik saat data segar tiap detik.
+const baris = new Map();
+
+function setTeks(td, v) {
+  const s = String(v);
+  if (td.textContent !== s) td.textContent = s;
+}
+
+function barisBaru(t) {
+  const tr = el('tr');
+  const sel = Array.from({ length: 9 }, (_, i) => el('td', i >= 3 ? { class: 'mono' } : {}));
+  tr.append(...sel);
+  tr.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-aksi]');
+    if (!b) return;
+    const data = baris.get(tr.dataset.id)?.t;
+    if (!data) return;
+    if (b.dataset.aksi === 'kunci') {
+      aksiTugas(() => api.ubahTugas(data.id, { kunci: !data.kunci }), data.kunci ? 'Kunci dibuka.' : 'Menit tugas dikunci.');
+    } else {
+      aksiTugas(() => api.hapusTugas(data.id), 'Tugas dihapus.');
+    }
+  });
+  tr.dataset.id = t.id;
+  return { tr, sel, kunciSumber: '', kunciAksi: '' };
+}
+
 function gambarTabel() {
   const tbody = $('#tabel tbody');
   const ku = api.subakKu();
-  tbody.replaceChildren();
+  const ada = new Set();
+  let sebelum = null;
   for (const t of tugasSemua) {
-    const tr = el('tr', ku && t.subak === ku.id ? { class: 'milikku' } : {});
-    tr.append(el('td', {}, t.nama + (t.kunci ? ' (terkunci)' : '')));
-    tr.append(el('td', {}, t.namaSubak ?? '–'));
-    const tdS = el('td');
-    for (const s of t.sumber) {
-      const b = el('span', { class: 'bintik', title: sumber[s] });
-      b.style.background = warna[s];
-      tdS.append(b);
+    ada.add(t.id);
+    let b = baris.get(t.id);
+    if (!b) { b = barisBaru(t); baris.set(t.id, b); }
+    b.t = t;
+    const milik = Boolean(ku && t.subak === ku.id);
+    b.tr.classList.toggle('milikku', milik);
+    const [cNama, cSubak, cSumber, cTiap, cCron, cBerat, cPindah, cBiaya, cAksi] = b.sel;
+    setTeks(cNama, t.nama + (t.kunci ? ' (terkunci)' : ''));
+    setTeks(cSubak, t.namaSubak ?? '–');
+    const ks = t.sumber.join(',');
+    if (b.kunciSumber !== ks) {
+      b.kunciSumber = ks;
+      cSumber.replaceChildren();
+      for (const s of t.sumber) {
+        const bt = el('span', { class: 'bintik', title: sumber[s] });
+        bt.style.background = warna[s];
+        cSumber.append(bt);
+      }
+      cSumber.append(' ' + t.sumber.map((s) => sumber[s]).join(', '));
     }
-    tdS.append(' ' + t.sumber.map((s) => sumber[s]).join(', '));
-    tr.append(tdS);
-    tr.append(el('td', { class: 'mono' }, `${t.periode} mnt`));
-    tr.append(el('td', { class: 'mono' }, t.jadwalCron));
-    tr.append(el('td', { class: 'mono' }, t.berat));
-    tr.append(el('td', { class: 'mono' }, t.jumlahPindah));
-    tr.append(el('td', { class: 'mono' }, t.biayaRataJendelaIni ?? '–'));
-    const aksi = el('td', { class: 'mono' });
-    if (ku && t.subak === ku.id) {
-      const bk = el('button', { type: 'button', class: 'kecil' }, t.kunci ? 'Buka kunci' : 'Kunci');
-      bk.onclick = () => aksiTugas(() => api.ubahTugas(t.id, { kunci: !t.kunci }), t.kunci ? 'Kunci dibuka.' : 'Menit tugas dikunci.');
-      const bh = el('button', { type: 'button', class: 'kecil' }, 'Hapus');
-      bh.onclick = () => aksiTugas(() => api.hapusTugas(t.id), 'Tugas dihapus.');
-      aksi.append(bk, ' ', bh);
+    setTeks(cTiap, `${t.periode} mnt`);
+    setTeks(cCron, t.jadwalCron);
+    setTeks(cBerat, t.berat);
+    setTeks(cPindah, t.jumlahPindah);
+    setTeks(cBiaya, t.biayaRataJendelaIni ?? '–');
+    const ka = milik ? (t.kunci ? 'buka' : 'kunci') : '';
+    if (b.kunciAksi !== ka) {
+      b.kunciAksi = ka;
+      cAksi.replaceChildren();
+      if (milik) {
+        cAksi.append(
+          el('button', { type: 'button', class: 'kecil', 'data-aksi': 'kunci' }, t.kunci ? 'Buka kunci' : 'Kunci'),
+          ' ',
+          el('button', { type: 'button', class: 'kecil', 'data-aksi': 'hapus' }, 'Hapus'),
+        );
+      }
     }
-    tr.append(aksi);
-    tbody.append(tr);
+    // Pindahkan baris hanya bila urutannya berubah.
+    const harusSetelah = sebelum ? sebelum.nextSibling : tbody.firstChild;
+    if (harusSetelah !== b.tr) tbody.insertBefore(b.tr, harusSetelah);
+    sebelum = b.tr;
+  }
+  for (const [id, b] of baris) {
+    if (!ada.has(id)) { b.tr.remove(); baris.delete(id); }
   }
   const subak = new Set(tugasSemua.map((t) => t.subak)).size;
-  $('#ringkas-tugas').textContent = `${tugasSemua.length} tugas dari ${subak} subak. Biaya rata dihitung sejak rapat terakhir.`;
+  setTeks($('#ringkas-tugas'), `${tugasSemua.length} tugas dari ${subak} subak. Biaya rata dihitung sejak rapat terakhir.`);
 }
 
 async function aksiTugas(fn, ok) {
