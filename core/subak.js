@@ -12,6 +12,16 @@ import { SUMBER, PERIODE, BAWAAN, acak, jalankanMenit, rapat, papanPura, perkira
 import { bebanContoh } from './beban.js';
 
 // Nama yang sudah diawali "Subak" tidak diberi awalan lagi.
+// Kalimat log untuk perubahan tugas, misalnya "mengunci tugas" atau "memindah ke menit 4 tugas".
+function uraikanUbah(patch) {
+  const bagian = [];
+  if (patch.kunci === true) bagian.push('mengunci menit');
+  if (patch.kunci === false) bagian.push('membuka kunci');
+  if (patch.slot !== undefined) bagian.push(`memindah ke menit ${patch.slot}`);
+  if (patch.berat !== undefined) bagian.push(`mengubah berat jadi ${patch.berat}`);
+  return bagian.length ? bagian.join(', ') + ' untuk' : 'menyimpan';
+}
+
 function sebutSubak(nama) {
   return /^subak\b/i.test(nama) ? nama : `Subak ${nama}`;
 }
@@ -195,7 +205,7 @@ export class Layanan {
       const patch = {};
       for (const k of ['slot', 'berat', 'kunci']) if (d[k] !== undefined) patch[k] = d[k];
       this.store.ubahTugas(id, patch);
-      this.catat('tugas', id, `${sebutSubak(subak.nama)} mengubah tugas ${t.nama}: ${Object.entries(patch).map(([k, v]) => `${k} ${v}`).join(', ') || 'tidak ada'}`);
+      this.catat('tugas', id, `${sebutSubak(subak.nama)} ${uraikanUbah(patch)} tugas ${t.nama}`);
       return this.publik(this.store.tugas(id), true);
     });
   }

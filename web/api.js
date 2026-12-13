@@ -3,7 +3,7 @@
 //  - ApiDemo:   the same core modules running inside this tab, with a clock
 //               that runs 10x faster and can be pushed forward, for GitHub Pages.
 
-import { Layanan, GalatLayanan, BATAS } from '../core/subak.js';
+import { Layanan, GalatLayanan, BATAS } from '../core/subak.js?v=2';
 import { GalatValidasi } from '../core/validasi.js';
 import { StoreMemori } from '../core/store-memori.js';
 import { Penjadwal, pasangJob } from '../core/penjadwal.js';

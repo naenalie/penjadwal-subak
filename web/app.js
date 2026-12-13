@@ -1,4 +1,4 @@
-import { pilihApi, GalatApi } from './api.js';
+import { pilihApi, GalatApi } from './api.js?v=2';
 
 const $ = (s) => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
