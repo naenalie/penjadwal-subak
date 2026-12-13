@@ -1,0 +1,17 @@
+# Optional: one-click deploy of the real server on Render's free plan.
+# The free plan has no persistent disk, so the SQLite file starts fresh on every deploy/restart.
+services:
+  - type: web
+    name: penjadwal-subak
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: npm start
+    healthCheckPath: /api/status
+    envVars:
+      - key: NODE_VERSION
+        value: "22.12.0"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: IP_SALT
+        generateValue: true

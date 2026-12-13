@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penjadwal Subak</title>
+<meta name="description" content="Penjadwal tugas berkala yang mengatur dirinya sendiri lewat rapat seperti subak Bali.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='9' width='3' height='5' fill='%231f1d1a'/%3E%3Crect x='6.5' y='5' width='3' height='9' fill='%23c2410c'/%3E%3Crect x='11' y='7' width='3' height='7' fill='%231f1d1a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="web/gaya.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="koala" viewBox="0 0 64 64">
+  <g stroke="#2b2b33" stroke-width="2.5" stroke-linejoin="round">
+    <circle class="k-ear" cx="13" cy="22" r="11" fill="#a9adb8"/>
+    <circle class="k-ear" cx="51" cy="22" r="11" fill="#a9adb8"/>
+    <circle class="k-ear-in" cx="14" cy="23" r="5.5" fill="#f4b3bf" stroke="none"/>
+    <circle class="k-ear-in" cx="50" cy="23" r="5.5" fill="#f4b3bf" stroke="none"/>
+    <ellipse class="k-head" cx="32" cy="36" rx="20" ry="18" fill="#c4c7d0"/>
+  </g>
+  <ellipse class="k-nose" cx="32" cy="38" rx="6" ry="7.5" fill="#2b2b33"/>
+  <ellipse cx="30" cy="35" rx="1.6" ry="2.2" fill="#ffffff" opacity=".7"/>
+  <circle class="k-eye" cx="22.5" cy="33" r="2.4" fill="#2b2b33"/>
+  <circle class="k-eye" cx="41.5" cy="33" r="2.4" fill="#2b2b33"/>
+  <ellipse class="k-cheek" cx="19" cy="41" rx="3.4" ry="2.2" fill="#f28a9e" opacity=".75"/>
+  <ellipse class="k-cheek" cx="45" cy="41" rx="3.4" ry="2.2" fill="#f28a9e" opacity=".75"/>
+  <path d="M29 47.5q3 2.4 6 0" fill="none" stroke="#2b2b33" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<header class="atas">
+  <div>
+    <h1>Penjadwal Subak</h1>
+    <p class="lede">Layanan penjadwal tugas berkala. Tugas tidak diatur oleh satu pusat: setiap 6 jam dunia mengadakan rapat, dan tiap tugas melihat papan pura lalu memutuskan sendiri apakah pindah menit, seperti petani subak mengatur giliran air.</p>
+  </div>
+  <nav>
+    <span id="mode" class="mode">memuat…</span>
+    <a href="api.html">Dokumentasi API</a>
+    <a href="https://github.com/naenalie/penjadwal-subak">Kode di GitHub</a>
+  </nav>
+</header>
+
+<section class="jam" aria-label="Waktu dunia">
+  <div><span class="label">Hari</span><b id="hari">–</b></div>
+  <div><span class="label">Jam dunia</span><b id="jam">–</b></div>
+  <div><span class="label">Rapat terakhir</span><b id="rapat-ke">–</b></div>
+  <div><span class="label">Rapat berikutnya</span><b id="rapat-berikut">–</b></div>
+  <div><span class="label">Biaya per jalan, rapat terakhir</span><b id="biaya-akhir">–</b></div>
+  <div class="kendali" id="kendali" hidden>
+    <button id="tombol-jeda" type="button">Jeda</button>
+    <button id="tombol-jam" type="button">+1 jam</button>
+    <button id="tombol-hari" type="button">+1 hari</button>
+    <button id="tombol-ulang" type="button" class="pelan">Mulai ulang</button>
+  </div>
+</section>
+
+<main class="tata">
+  <section class="papan-wrap">
+    <div class="judul-bagian">
+      <h2>Papan pura</h2>
+      <p>Satu kolom untuk tiap menit dalam satu jam. Tinggi balok sama dengan berat tugas. Garis putus-putus adalah kapasitas air: di atasnya tugas harus antre.</p>
+    </div>
+    <svg id="papan" class="papan" role="img" aria-label="Beban tiap menit dalam satu jam"></svg>
+    <ul id="legenda" class="legenda"></ul>
+  </section>
+
+  <section>
+    <div class="judul-bagian">
+      <h2>Biaya dari rapat ke rapat</h2>
+      <p>Rata-rata biaya tiap kali tugas dijalankan (antre ditambah ambil data dingin). Semua tugas contoh mulai di menit 0, seperti cron biasa.</p>
+    </div>
+    <svg id="grafik" class="grafik" role="img" aria-label="Grafik biaya per jalan"></svg>
+    <h3>Keputusan rapat terakhir</h3>
+    <ol id="pindah" class="pindah"><li class="kosong">Belum ada rapat.</li></ol>
+  </section>
+
+  <section class="lebar">
+    <div class="judul-bagian">
+      <h2>Tugas</h2>
+      <p id="ringkas-tugas"></p>
+    </div>
+    <div class="tabel-wrap">
+      <table id="tabel">
+        <thead><tr><th>Tugas</th><th>Subak</th><th>Sumber</th><th>Tiap</th><th>Jadwal cron sekarang</th><th>Berat</th><th>Pindah</th><th>Biaya rata</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ikut jadi subak</h2>
+    <div id="belum-subak">
+      <p>Daftarkan subakmu untuk dapat token, lalu tambahkan tugas. Tugasmu ikut rapat seperti tugas lain.</p>
+      <form id="form-subak" class="form">
+        <label>Nama subak <input name="nama" required maxlength="40" placeholder="Subak Kampusku"></label>
+        <button type="submit">Daftar</button>
+      </form>
+    </div>
+    <div id="sudah-subak" hidden>
+      <p>Kamu masuk sebagai <b id="nama-subak"></b>.</p>
+      <form id="form-tugas" class="form">
+        <label>Nama tugas <input name="nama" required maxlength="40" placeholder="Ambil kurs pagi"></label>
+        <fieldset>
+          <legend>Sumber yang dibaca</legend>
+          <div id="pilih-sumber" class="centang"></div>
+        </fieldset>
+        <div class="baris">
+          <label>Tiap <select name="periode" id="pilih-periode"></select> menit</label>
+          <label>Mulai menit <input name="slot" type="number" min="0" max="59" value="0"></label>
+          <label>Berat <select name="berat"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        </div>
+        <label class="satu"><input type="checkbox" name="kunci"> Kunci menitnya (tugas tidak ikut pindah saat rapat)</label>
+        <button type="submit">Tambah tugas</button>
+      </form>
+    </div>
+    <p id="pesan" class="pesan" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Catatan langsung</h2>
+    <ol id="log" class="log"></ol>
+  </section>
+</main>
+
+<footer class="kaki">
+  <p>Terinspirasi model subak dan pura air Bali (Lansing &amp; Kremer). Angka biaya berasal dari model beban yang disimulasikan, bukan server sungguhan.</p>
+</footer>
+
+<a class="tanda" href="https://github.com/naenalie" aria-label="naenalie di GitHub">
+  <svg aria-hidden="true"><use href="#koala"/></svg><span>naenalie</span>
+</a>
+
+<script type="module" src="web/app.js"></script>
+</body>
+</html>

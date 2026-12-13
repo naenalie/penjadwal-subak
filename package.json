@@ -1,0 +1,15 @@
+{
+  "name": "penjadwal-subak",
+  "version": "1.0.0",
+  "description": "A job scheduler service that spreads tenants' periodic jobs by itself, using the neighbour-imitation rule of Balinese subak irrigation.",
+  "type": "module",
+  "license": "MIT",
+  "author": "naenalie",
+  "private": true,
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/main.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "evaluasi": "node --disable-warning=ExperimentalWarning eval/evaluasi.js"
+  }
+}

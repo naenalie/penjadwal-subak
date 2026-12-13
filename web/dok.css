@@ -1,0 +1,19 @@
+.aturan { margin: 24px 0 40px; max-width: 90ch; }
+.aturan dl { display: grid; grid-template-columns: 180px 1fr; gap: 8px 24px; margin: 16px 0; }
+.aturan dt { font-weight: 500; }
+.aturan dd { margin: 0; }
+.op { border-top: 1.5px solid var(--garis); padding: 16px 0; max-width: 90ch; }
+.op h3 { font-size: 16px; margin: 0 0 6px; }
+.op p { margin: 4px 0; }
+.metode { font: 500 12px/1 var(--huruf-mono); border: 1.5px solid var(--garis); padding: 3px 6px; }
+.m-post { background: var(--tinta); color: var(--kertas); }
+.jawab { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
+pre { font: 12.5px/1.5 var(--huruf-mono); background: #fbf9f4; border: 1px solid var(--garis); padding: 12px; overflow: auto; }
+details summary { cursor: pointer; font-size: 14px; margin-top: 6px; }
+@media (max-width: 700px) { .aturan dl { grid-template-columns: 1fr; } .aturan dd { margin-bottom: 8px; } }
+.sub { color: var(--pudar); max-width: 70ch; }
+.kecil { font-size: 13px; color: var(--pudar); }
+.gulung { overflow-x: auto; }
+table.job { width: auto; }
+.m-delete { color: var(--aksen); border-color: var(--aksen); }
+.m-patch { border-color: var(--tinta); }
