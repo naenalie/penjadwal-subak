@@ -276,7 +276,13 @@ export class Layanan {
     const d = this.store.dunia();
     const semua = this.store.semuaTugas();
     const rng = acak(d.rng);
-    const ubah = rapat(semua, rng, this.p);
+    const namaDari = (id) => semua.find((x) => x.id === id)?.nama;
+    // Nama ikut disimpan supaya catatan rapat tetap terbaca walau tugasnya nanti dihapus.
+    const ubah = rapat(semua, rng, this.p).map((u) => ({
+      ...u,
+      nama: namaDari(u.tugas),
+      ...(u.contoh ? { namaContoh: namaDari(u.contoh) } : {}),
+    }));
     const j = d.jendela;
     const perBerat = semua.filter((t) => j.perTugas[t.id]).map((t) => j.perTugas[t.id].biaya / j.perTugas[t.id].n / t.berat);
     const ke = d.rapatKe + 1;

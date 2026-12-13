@@ -1,4 +1,4 @@
-import { pilihApi, GalatApi } from './api.js?v=2';
+import { pilihApi, GalatApi } from './api.js?v=3';
 
 const $ = (s) => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
@@ -123,11 +123,11 @@ function gambarPindah(rapat) {
   ol.replaceChildren();
   const r = rapat[0];
   if (!r) { ol.append(el('li', { class: 'kosong' }, 'Belum ada rapat.')); return; }
-  const nama = (id) => tugasSemua.find((t) => t.id === id)?.nama ?? id;
+  const nama = (id, simpanan) => simpanan ?? tugasSemua.find((t) => t.id === id)?.nama ?? 'tugas yang sudah dihapus';
   if (!r.ubah.length) { ol.append(el('li', { class: 'kosong' }, `Rapat ke-${r.ke}: tidak ada tugas yang pindah.`)); return; }
   for (const u of r.ubah.slice(0, 10)) {
-    const alasan = u.contoh ? `ikut ${nama(u.contoh)}` : 'coba menit baru';
-    ol.append(el('li', {}, `${nama(u.tugas)}: :${String(u.dari).padStart(2, '0')} → :${String(u.ke).padStart(2, '0')}, ${alasan}`));
+    const alasan = u.contoh ? `ikut ${nama(u.contoh, u.namaContoh)}` : 'coba menit baru';
+    ol.append(el('li', {}, `${nama(u.tugas, u.nama)}: :${String(u.dari).padStart(2, '0')} → :${String(u.ke).padStart(2, '0')}, ${alasan}`));
   }
   if (r.ubah.length > 10) ol.append(el('li', { class: 'kosong' }, `dan ${r.ubah.length - 10} lainnya`));
 }
